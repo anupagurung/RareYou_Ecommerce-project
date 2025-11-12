@@ -1,37 +1,55 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    if (storedToken) setToken(storedToken);
+    const loadToken = () => {
+      setIsAuthLoading(true);
+      const storedToken = localStorage.getItem("token");
+      if (storedToken) {
+        setToken(storedToken);
+        setIsAuthenticated(true);
+      } else {
+        setToken(null);
+        setIsAuthenticated(false);
+      }
+      setIsAuthLoading(false);
+    };
+
+    loadToken();
   }, []);
 
-  // ✅ Define saveToken function
-  const saveToken = (newToken) => {
-    setToken(newToken);
+  // Corrected function name and exposed via context
+  const login = useCallback((newToken) => {
     localStorage.setItem("token", newToken);
-  };
+    setToken(newToken);
+    setIsAuthenticated(true);
+  }, []);
 
-  // ✅ Define logout function (optional but useful)
-  const logout = () => {
-    setToken(null);
+  const logout = useCallback(() => {
     localStorage.removeItem("token");
-  };
+    setToken(null);
+    setIsAuthenticated(false);
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ token, saveToken, logout }}>
+    <AuthContext.Provider value={{ token, isAuthenticated, isAuthLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
-// Custom hook for easy access
 export function useAuth() {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 }

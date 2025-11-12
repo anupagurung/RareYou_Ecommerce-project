@@ -1,8 +1,8 @@
-// redux/provider.js
+// src/redux/provider.js
 "use client";
 
 import { Provider } from "react-redux";
-import { store } from "./store"; // Adjust path if your store.js is elsewhere
+import { store } from "./store"; 
 
 export function ReduxProvider({ children }) {
   return <Provider store={store}>{children}</Provider>;

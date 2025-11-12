@@ -22,17 +22,12 @@ const CartPage = () => {
 
   const handleCheckout = () => {
     if (cartItems.length === 0) return;
-
-    // ✅ Load any previous orders from localStorage
     const existingOrders = JSON.parse(localStorage.getItem("orders")) || [];
 
-    // ✅ Combine new orders with existing ones
     const updatedOrders = [...existingOrders, ...cartItems];
 
-    // ✅ Save back to localStorage
     localStorage.setItem("orders", JSON.stringify(updatedOrders));
 
-    // ✅ THEN clear the cart and navigate
     dispatch(clearCart());
     router.push("/products/order");
   };

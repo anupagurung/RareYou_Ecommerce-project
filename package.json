@@ -9,11 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
     "@reduxjs/toolkit": "^2.9.2",
     "axios": "^1.12.2",
     "framer-motion": "^12.23.24",
     "khalti-checkout-web": "^2.2.0",
     "lucide-react": "^0.546.0",
+    "multer": "^2.0.2",
     "next": "15.5.6",
     "react": "19.1.0",
     "react-dom": "19.1.0",

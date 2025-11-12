@@ -6,6 +6,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import ReduxProviderWrapper from "../components/ReduxProviderWrapper"; 
 import { AuthProvider } from "../context/AuthContext";
+import { ReduxProvider } from "../redux/provider"; 
 
 export default function RootLayout({ children }) {
   const [darkMode, setDarkMode] = useState(false);
@@ -43,11 +44,13 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`antialiased transition-colors min-h-screen ${darkMode ? "dark bg-gray-900 text-gray-100" : "bg-white text-gray-800"}`}>
         <ReduxProviderWrapper>
+           <ReduxProvider>
           <AuthProvider>
           <Header toggleTheme={toggleTheme} darkMode={darkMode} />
           <main className="w-[90%] mx-auto pt-28 px-6">{children}</main>
           <Footer />
           </AuthProvider>
+          </ReduxProvider>
         </ReduxProviderWrapper>
       </body>
     </html>

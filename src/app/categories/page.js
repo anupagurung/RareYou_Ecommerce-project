@@ -4,7 +4,7 @@ import Card from "../components/Card"; // Your existing Product Card
 
 const categories = [
   {
-    name: "Skin Care",
+    name: "SkinCare",
     description: "Nourish and glow with natural skin care essentials.",
     imageUrl: "/images/skin-care.jpg",
   },
@@ -28,8 +28,8 @@ const categories = [
 // Example product data
 const products = [
   { _id: "1", name: "Lipstick", category: "Makeup", price: 15, rating: 4, imageUrl: "/images/lipstick.jpg" },
-  { _id: "2", name: "Face Cream", category: "Skin Care", price: 20, rating: 5, imageUrl: "/images/face-cream.jpg" },
-  { _id: "3", name: "Shampoo", category: "Hair care", price: 12, rating: 4, imageUrl: "/images/shampoo.jpg" },
+  { _id: "2", name: "Face Cream", category: "SkinCare", price: 20, rating: 5, imageUrl: "/images/face-cream.jpg" },
+  { _id: "3", name: "Shampoo", category: "Haircare", price: 12, rating: 4, imageUrl: "/images/shampoo.jpg" },
   { _id: "4", name: "Body Lotion", category: "Bodycare", price: 18, rating: 5, imageUrl: "/images/body-lotion.jpg" },
 ];
 

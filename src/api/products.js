@@ -19,11 +19,19 @@ export async function getProducts() {
 }
 
 // Add new product
-export const addProduct = async (productData) => {
+export const addProduct = async (productData, token) => { // <--- Added 'token' parameter
   try {
     console.log("🧾 Sending new product:", productData);
+    console.log("Product data being sent:", productData);
+
+    const headers = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    // REMOVE Content-Type when sending FormData; Axios handles it
     const response = await api.post("/api/products", productData, {
-      headers: { "Content-Type": "application/json" },
+      headers: headers, // Pass the headers object here
     });
     console.log("Product added:", response.data);
     return response.data;

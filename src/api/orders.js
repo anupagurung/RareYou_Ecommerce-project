@@ -1,55 +1,59 @@
 import axios from "axios";
 import config from "../config";
-
 const api = axios.create({
   baseURL: config.apiUrl,
 });
 
-export async function getUserOrders(token) {
+// Helper to get token from localStorage
+const getToken = () => localStorage.getItem("token");
+
+// ---------------- FETCH ORDERS ----------------
+export async function fetchOrders() {
+  const token = getToken();
+  if (!token) throw new Error("No authentication token found. Please login.");
+
   try {
-    const response = await api.get("/api/orders/myorders", {
+    // Now, you just specify the endpoint relative to the baseURL
+    const res = await api.get("/api/orders", {
       headers: { Authorization: `Bearer ${token}` },
     });
-    return response.data.data;
-  } catch (error) {
-    console.error("Error fetching user orders:", error.response?.data || error.message);
-    throw error;
+    return res.data.success ? res.data.data : [];
+  } catch (err) {
+    console.error("Error fetching orders:", err.response?.data || err.message);
+    throw new Error(err.response?.data?.message || err.message);
   }
 }
 
-export async function updateOrderStatus(orderId, status, token) {
+// ---------------- DELETE ORDER ----------------
+export async function deleteOrder(orderId) {
+  const token = getToken();
+  if (!token) throw new Error("No authentication token found. Please login.");
+
   try {
-    const response = await api.put(`/api/orders/${orderId}/status`, { status }, {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
+    const res = await api.delete(`/orders/${orderId}`, {
+      headers: { Authorization: `Bearer ${token}` },
     });
-    return response.data.data;
-  } catch (error) {
-    console.error("Error updating order status:", error.response?.data || error.message);
-    throw error;
+    return res.data;
+  } catch (err) {
+    console.error("Error deleting order:", err.response?.data || err.message);
+    throw new Error(err.response?.data?.message || err.message);
   }
 }
 
-export async function processPayment(orderId, token) {
-  const updatedOrder = await updateOrderStatus(orderId, "Payment Confirmed", token);
-  return updatedOrder;
-}
+// ---------------- UPDATE ORDER STATUS ----------------
+export async function updateOrderStatus(orderId, status) {
+  const token = getToken();
+  if (!token) throw new Error("No authentication token found. Please login.");
 
-export async function selectCashOnDelivery(orderId, token) {
-  const updatedOrder = await updateOrderStatus(orderId, "Confirmed - COD", token);
-  return updatedOrder;
-}
-
-export async function deleteOrder(orderId, token) {
   try {
-    const response = await api.delete(`/api/orders/${orderId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error deleting order:", error.response?.data || error.message);
-    throw error;
+    const res = await api.put(
+      `/orders/${orderId}/status`,
+      { orderStatus: status },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return res.data;
+  } catch (err) {
+    console.error("Error updating order status:", err.response?.data || err.message);
+    throw new Error(err.response?.data?.message || err.message);
   }
 }

@@ -1,88 +1,92 @@
 "use client";
 
 import React, { useState } from "react";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { loginUser } from "../../../api/auth";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../../../context/AuthContext"; 
+import { loginUser } from "@/api/auth";
 
 export default function LoginPage() {
-  const [formData, setFormData] = useState({ email: "", password: "" });
-  const [showPassword, setShowPassword] = useState(false);
-  const [serverError, setServerError] = useState("");
   const router = useRouter();
-  const { saveToken } = useAuth();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
-    setServerError("");
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
+
     try {
-      const data = await loginUser(formData);
+      const res = await loginUser(formData);
 
-      saveToken(data.data.token);
+      if (res.success && res.data?.token) {
+        // ✅ Save token & user info correctly
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      router.push("/");
+        console.log("✅ Login successful, token saved:", res.data.token);
 
-      console.log("Logged in user:", data.data.user);
+        alert("Login successful!");
+        router.push("/orders"); // Redirect to orders or home page
+      } else {
+        throw new Error(res.message || "Login failed");
+      }
     } catch (err) {
-      setServerError(err.message || "Login failed");
+      console.error("Login error:", err);
+      setError(err.message || "Invalid credentials");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-semibold mb-6 text-center text-gray-800">
-          Login
-        </h2>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+      <div className="bg-white shadow-md rounded-2xl p-8 w-96">
+        <h1 className="text-3xl font-semibold text-center mb-6 text-pink-600">Login</h1>
 
-        {serverError && <p className="text-red-500 text-center mb-2">{serverError}</p>}
-
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={formData.email}
-            onChange={handleChange}
-            className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-pink-400"
-            required
-          />
-
-          <div className="relative">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-gray-700">Email</label>
             <input
-              type={showPassword ? "text" : "password"}
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className="w-full border rounded-lg px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-pink-400"
+            />
+          </div>
+
+          <div>
+            <label className="block text-gray-700">Password</label>
+            <input
+              type="password"
               name="password"
-              placeholder="Password"
               value={formData.password}
               onChange={handleChange}
-              className="border border-gray-300 rounded-md px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-pink-400"
               required
+              className="w-full border rounded-lg px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-pink-400"
             />
-            <span
-              className="absolute right-3 top-2.5 cursor-pointer text-gray-500"
-              onClick={() => setShowPassword((prev) => !prev)}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </span>
           </div>
+
+          {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
           <button
             type="submit"
-            className="bg-pink-500 hover:bg-pink-600 text-white rounded-md py-2 font-semibold mt-2 transition-all"
+            disabled={loading}
+            className="w-full bg-pink-500 hover:bg-pink-600 text-white py-2 rounded-lg mt-4 transition-all duration-200"
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-4">
+        <p className="text-sm text-center mt-4 text-gray-500">
           Don’t have an account?{" "}
-          <a href="/register" className="text-pink-600 font-medium hover:underline">
-            Register
+          <a href="/register" className="text-pink-500 hover:underline">
+            Register here
           </a>
         </p>
       </div>
