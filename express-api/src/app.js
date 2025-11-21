@@ -2,7 +2,7 @@
 
 import dotenv from "dotenv";
 import path from 'path'; 
-
+const cors = require('cors');
 const envPath = path.resolve(process.cwd(), '.env');
 console.log("Attempting to load .env from:", envPath); 
 dotenv.config({ path: envPath });
