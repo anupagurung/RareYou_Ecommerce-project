@@ -7,11 +7,10 @@ import {
   updateOrderStatusController,
   deleteOrderController,
 } from "../controllers/orderController.js";
-import Order from "../models/order.js"; // ✅ Add this for direct user updates
+import Order from "../models/order.js"; 
 
 const router = express.Router();
 
-/* ---------------------------- USER ROUTES ---------------------------- */
 
 // Create new order
 router.post("/", auth, createOrderController);
@@ -19,7 +18,6 @@ router.post("/", auth, createOrderController);
 // Get logged-in user's orders
 router.get("/myorders", auth, getUserOrdersController);
 
-// ✅ User: Update own order status (for Cash on Delivery)
 router.put("/:orderId/status", auth, async (req, res) => {
   try {
     const { orderId } = req.params;
@@ -44,15 +42,12 @@ router.put("/:orderId/status", auth, async (req, res) => {
   }
 });
 
-// ✅ User: Delete own order
+
 router.delete("/:orderId", auth, deleteOrderController);
 
-/* ---------------------------- ADMIN ROUTES ---------------------------- */
-
-// Admin: Get all orders
 router.get("/", auth, getAllOrdersController);
 
-// Admin: Update any order status (use different endpoint to avoid conflict)
+
 router.put("/:orderId/status/admin", auth, updateOrderStatusController);
 
 export default router;

@@ -101,3 +101,18 @@ export const updateProduct = async (productId, updateData, files) => {
 };
 
 export const deleteProduct = async (productId) => Product.findByIdAndDelete(productId);
+
+// --- NEW FUNCTION TO REDUCE STOCK ---
+// Call this function from your orderController when an order is placed
+export const reduceStock = async (orderItems) => {
+  const bulkOps = orderItems.map((item) => {
+    return {
+      updateOne: {
+        filter: { _id: item.product || item._id }, // Adjust based on how you store ID in order
+        update: { $inc: { stock: -item.quantity } },
+      },
+    };
+  });
+
+  return Product.bulkWrite(bulkOps);
+};

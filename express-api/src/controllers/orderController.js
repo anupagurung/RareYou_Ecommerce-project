@@ -1,23 +1,34 @@
 // --- START OF FILE orderController.js ---
 
 import * as orderService from "../services/orderService.js";
+// 1. IMPORT THE REDUCE STOCK FUNCTION
+import { reduceStock } from "../services/productService.js"; 
 
 // CREATE ORDER
 export const createOrderController = async (req, res) => {
   try {
     const orderData = { ...req.body };
-    // REMOVED: Delete paymentMethod from orderData as it's no longer in Order schema
-    // if (orderData.paymentMethod) {
-    //   delete orderData.paymentMethod;
-    // }
+
+    // 2. Create the order first
     const order = await orderService.createOrder(req.user._id, orderData);
-    res.status(201).json({ success: true, message: "Order created successfully", data: order });
+
+    // 3. IF order creation is successful, DECREASE STOCK
+    // We pass the items from the request body (orderData.orderItems)
+    if (orderData.orderItems && orderData.orderItems.length > 0) {
+      await reduceStock(orderData.orderItems);
+    }
+
+    res.status(201).json({ 
+      success: true, 
+      message: "Order created successfully", 
+      data: order 
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// ... rest of the file remains the same ...
+// ... rest of the file remains exactly the same ...
 
 // GET USER ORDERS
 export const getUserOrdersController = async (req, res) => {

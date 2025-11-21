@@ -18,8 +18,8 @@ const userSchema = new mongoose.Schema({
     email: {
         type: String,
         required: [true, 'Please provide an email address.'],
-        unique: true, // Ensures no two users can have the same email
-        lowercase: true, // Converts email to lowercase to avoid case-sensitivity issues
+        unique: true,
+        lowercase: true, 
         trim: true,
         match: [
             /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
@@ -30,14 +30,14 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Please provide a password.'],
         minlength: [8, 'Password must be at least 8 characters long.'],
-        select: false, // Prevents the password from being sent back in queries by default
+        select: false,
     },
     
     // --- Authorization ---
     role: {
         type: String,
-        enum: ['user', 'admin', 'merchant'], // Added 'seller' role for e-commerce logic
-        default: 'user', // New users are standard users by default
+        enum: ['user', 'admin', 'merchant'], 
+        default: 'user',
     },
     
     // --- User-specific Data ---
@@ -51,18 +51,15 @@ const userSchema = new mongoose.Schema({
     // A list of product IDs that the user has added to their wishlist
     wishlist: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Product' // This creates a relationship with the Product model
+        ref: 'Product' 
     }],
 
 }, {
     // Automatically adds createdAt and updatedAt fields
     timestamps: true 
 });
-
-// --- Mongoose Middleware for Password Hashing ---
-// This function runs automatically BEFORE a user document is saved ('pre-save').
 userSchema.pre('save', async function(next) {
-    // Only run this function if the password was actually modified
+   
     if (!this.isModified('password')) {
         return next();
     }
