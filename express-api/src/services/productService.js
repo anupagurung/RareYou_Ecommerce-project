@@ -1,6 +1,7 @@
 import Product from "../models/Product.js";
 import { uploadFiles } from "../utils/file.js";
 
+// GET PRODUCTS (Existing)
 export const getProducts = async (queryParams) => {
   const { search, sortBy, category, minPrice, maxPrice, page = 1, limit = 10 } = queryParams;
 
@@ -56,8 +57,10 @@ export const getProducts = async (queryParams) => {
   };
 };
 
+// GET PRODUCT BY ID (Existing)
 export const getProductById = async (productId) => Product.findById(productId);
 
+// CREATE PRODUCT (Existing)
 export const createProduct = async (productData, files) => {
   let uploadedImageUrls = [];
 
@@ -81,6 +84,7 @@ export const createProduct = async (productData, files) => {
   return product.save();
 };
 
+// UPDATE PRODUCT (Existing)
 export const updateProduct = async (productId, updateData, files) => {
   let uploadedImageUrls = [];
 
@@ -100,19 +104,35 @@ export const updateProduct = async (productId, updateData, files) => {
   });
 };
 
+// DELETE PRODUCT (Existing)
 export const deleteProduct = async (productId) => Product.findByIdAndDelete(productId);
 
-// --- NEW FUNCTION TO REDUCE STOCK ---
-// Call this function from your orderController when an order is placed
+// --- ADD THIS FUNCTION TO FIX THE ERROR ---
 export const reduceStock = async (orderItems) => {
-  const bulkOps = orderItems.map((item) => {
-    return {
-      updateOne: {
-        filter: { _id: item.product || item._id }, // Adjust based on how you store ID in order
-        update: { $inc: { stock: -item.quantity } },
-      },
-    };
-  });
+  for (const item of orderItems) {
+    // 1. Find the product
+    const product = await Product.findById(item.product);
+    
+    if (!product) {
+      throw new Error(`Product not found with id: ${item.product}`);
+    }
 
-  return Product.bulkWrite(bulkOps);
+    // 2. Determine which field holds the stock (usually 'stock' or 'countInStock')
+    // Adjust this based on your actual Product Model Schema
+    const currentStock = product.stock !== undefined ? product.stock : product.countInStock;
+
+    // 3. Check if sufficient stock exists
+    if (currentStock < item.quantity) {
+      throw new Error(`Insufficient stock for product: ${product.name}`);
+    }
+
+    // 4. Update the stock
+    if (product.stock !== undefined) {
+      product.stock -= item.quantity;
+    } else if (product.countInStock !== undefined) {
+      product.countInStock -= item.quantity;
+    }
+
+    await product.save();
+  }
 };

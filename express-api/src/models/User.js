@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 const userSchema = new mongoose.Schema({
-    // --- Basic Information ---
+    // ... (Keep all your existing fields: firstName, lastName, email, etc.) ...
+
     firstName: {
         type: String,
         required: [true, 'Please provide your first name.'],
@@ -13,8 +14,6 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Please provide your last name.'],
         trim: true,
     },
-    
-    // --- Authentication ---
     email: {
         type: String,
         required: [true, 'Please provide an email address.'],
@@ -33,41 +32,49 @@ const userSchema = new mongoose.Schema({
         select: false,
     },
     
-    // --- Authorization ---
+    // --- NEW FIELD HERE ---
+    profileImage: {
+        type: String,
+        default: "" // Stores Base64 string or URL
+    },
+    // ----------------------
+
+    phoneNumber: {
+        type: String,
+        trim: true,
+        default: ""
+    },
+    address: {
+        type: String,
+        trim: true,
+        default: ""
+    },
     role: {
         type: String,
         enum: ['user', 'admin', 'merchant'], 
         default: 'user',
     },
-    
-    // --- User-specific Data ---
     shippingAddress: {
         street: { type: String, trim: true },
         city: { type: String, trim: true },
         postalCode: { type: String, trim: true },
         country: { type: String, trim: true },
     },
-    
-    // A list of product IDs that the user has added to their wishlist
     wishlist: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Product' 
     }],
 
 }, {
-    // Automatically adds createdAt and updatedAt fields
     timestamps: true 
 });
+
 userSchema.pre('save', async function(next) {
-   
     if (!this.isModified('password')) {
         return next();
     }
-    
     try {
-        // Generate a "salt" to add randomness to the hash
         const salt = await bcrypt.genSalt(10);
-        // Hash the password with the salt
         this.password = await bcrypt.hash(this.password, salt);
         next();
     } catch (error) {
@@ -75,8 +82,5 @@ userSchema.pre('save', async function(next) {
     }
 });
 
-
-const User = mongoose.model('User', userSchema);
-
-// CORRECT EXPORT: Use ES Module default export
+const User = mongoose.models.User || mongoose.model('User', userSchema);
 export default User;

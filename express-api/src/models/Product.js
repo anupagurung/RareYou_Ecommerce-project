@@ -16,7 +16,7 @@ const productSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
-    // --- NEW STOCK FIELD ---
+
     stock: {
       type: Number,
       required: true,

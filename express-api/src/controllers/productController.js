@@ -6,9 +6,6 @@ import {
   deleteProduct 
 } from "../services/productService.js";
 
-/**
- * Get all products
- */
 export const getAllProducts = async (req, res) => {
   try {
     const { category, minPrice, maxPrice, search, sortBy, page, limit } = req.query;
@@ -39,9 +36,6 @@ export const getAllProducts = async (req, res) => {
   }
 };
 
-/**
- * Get single product
- */
 export const getProduct = async (req, res) => {
   try {
     const product = await getProductById(req.params.id);
@@ -54,9 +48,7 @@ export const getProduct = async (req, res) => {
   }
 };
 
-/**
- * Create product
- */
+
 export const addProduct = async (req, res) => {
   try {
     const product = await createProduct(req.body, req.files);
@@ -66,9 +58,7 @@ export const addProduct = async (req, res) => {
   }
 };
 
-/**
- * Update product
- */
+
 export const modifyProduct = async (req, res) => {
   try {
     const updatedProduct = await updateProduct(req.params.id, req.body, req.files);
@@ -81,9 +71,7 @@ export const modifyProduct = async (req, res) => {
   }
 };
 
-/**
- * Delete product
- */
+
 export const removeProduct = async (req, res) => {
   try {
     const deletedProduct = await deleteProduct(req.params.id);

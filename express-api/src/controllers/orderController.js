@@ -1,19 +1,14 @@
 // --- START OF FILE orderController.js ---
 
 import * as orderService from "../services/orderService.js";
-// 1. IMPORT THE REDUCE STOCK FUNCTION
 import { reduceStock } from "../services/productService.js"; 
+import Order from "../models/order.js"; 
 
-// CREATE ORDER
 export const createOrderController = async (req, res) => {
   try {
     const orderData = { ...req.body };
-
-    // 2. Create the order first
     const order = await orderService.createOrder(req.user._id, orderData);
 
-    // 3. IF order creation is successful, DECREASE STOCK
-    // We pass the items from the request body (orderData.orderItems)
     if (orderData.orderItems && orderData.orderItems.length > 0) {
       await reduceStock(orderData.orderItems);
     }
@@ -27,8 +22,6 @@ export const createOrderController = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-
-// ... rest of the file remains exactly the same ...
 
 // GET USER ORDERS
 export const getUserOrdersController = async (req, res) => {
@@ -50,35 +43,44 @@ export const getAllOrdersController = async (req, res) => {
   }
 };
 
-// UPDATE ORDER STATUS
+// UPDATE ORDER STATUS (FIXED)
 export const updateOrderStatusController = async (req, res) => {
   try {
     const { orderId } = req.params;
-    const { status } = req.body;
-    const updatedOrder = await orderService.updateOrderStatus(orderId, status);
-    res.status(200).json({ success: true, message: "Order status updated", data: updatedOrder });
+    const { status, orderStatus } = req.body; 
+    const newStatus = status || orderStatus;
+    const updatedOrder = await Order.findByIdAndUpdate(
+      orderId,
+      { orderStatus: newStatus },
+      { new: true } 
+    );
+
+    if (!updatedOrder) {
+      return res.status(404).json({ success: false, message: "Order not found" });
+    }
+
+    res.status(200).json({ 
+      success: true, 
+      message: "Order status updated", 
+      data: updatedOrder 
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// DELETE ORDER (User can delete only their own order)
 export const deleteOrderController = async (req, res) => {
   try {
     const { orderId } = req.params;
 
-    // Fetch order from DB
     const order = await orderService.getOrderById(orderId);
     if (!order) {
       return res.status(404).json({ success: false, message: "Order not found" });
     }
 
-    // Check ownership
     if (order.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: "Unauthorized to delete this order" });
     }
-
-    // Proceed to delete
     const deletedOrder = await orderService.deleteOrder(orderId);
     res.status(200).json({
       success: true,

@@ -7,10 +7,6 @@ const envPath = path.resolve(process.cwd(), '.env');
 console.log("Attempting to load .env from:", envPath); 
 dotenv.config({ path: envPath });
 
-console.log("process.env.MONGO_URI after dotenv.config():", process.env.MONGO_URI);
-
-
-
 import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
@@ -19,20 +15,19 @@ import authRoutes from "./routes/authRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
-import logger from "./middleware/logger.js";
 import paymentRoutes from './routes/paymentRoutes.js';
+import logger from "./middleware/logger.js";
 
-import { initializeConfig, cloudinary } from "./config/config.js";
+import { initializeConfig } from "./config/config.js";
 const config = initializeConfig();
 
-console.log("Config object (after initialization):", config);
-console.log("MongoDB URI from config (after initialization):", config.mongoURI);
-console.log("Current working directory:", process.cwd());
 const app = express();
-const upload = multer({ storage: multer.memoryStorage() });
+
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
 
 app.use(cors());
-app.use(express.json());
 app.use(logger);
 
 mongoose
@@ -44,7 +39,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/orders", orderRoutes);
-app.use('/api/payments', paymentRoutes);
+app.use('/api/payment', paymentRoutes);
+
 app.get("/", (req, res) => {
   res.send("Welcome to the Rare You E-commerce API!");
 });

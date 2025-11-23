@@ -1,4 +1,4 @@
-// --- START OF FILE order.js ---
+
 
 import mongoose from "mongoose";
 const orderSchema = new mongoose.Schema({
@@ -19,15 +19,13 @@ const orderSchema = new mongoose.Schema({
     country: { type: String, required: true },
     province: { type: String, required: true }, 
   },
-  // REMOVED: paymentMethod is now handled by the separate Payment model
-  // paymentMethod: { type: String, required: true },
 
   itemsPrice: { type: Number, required: true },
   taxPrice: { type: Number, required: true },
   shippingPrice: { type: Number, required: true },
   totalPrice: { type: Number, required: true },
 
-  // NEW: Add payment status fields to the Order
+
   isPaid: {
     type: Boolean,
     default: false,
@@ -35,11 +33,11 @@ const orderSchema = new mongoose.Schema({
   paidAt: {
     type: Date,
   },
-  // NEW: Add a reference to Payment documents
+
   payments: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Payment", // Ensure this matches the model name you exported (e.g., "Payment")
+      ref: "Payment", 
     },
   ],
 
